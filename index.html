@@ -825,6 +825,25 @@ listed in <a href="lectures.html">Curriculum</a>.
         relay.appendChild(input);
       }
 
+      // Keep compatibility with Apps Script versions that use shorter or
+      // snake_case parameter names for the spreadsheet columns.
+      const aliases = {
+        name: fullName,
+        full_name: fullName,
+        preferred_name: preferredNameRaw || fullName,
+        emailAddress: emailRaw,
+        position: fd.get("role") || "",
+        image_url: imageUrlInput.value.trim() || "N/A",
+        photoUrl: imageUrlInput.value.trim() || "N/A"
+      };
+      for (const [key, value] of Object.entries(aliases)) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = value;
+        relay.appendChild(input);
+      }
+
       document.body.appendChild(relay);
       relay.submit();
 
