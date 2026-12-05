@@ -712,10 +712,10 @@ listed in <a href="lectures.html">Curriculum</a>.
       joinUsForm.querySelector('input[type="submit"]');
 
     function syncSubmitState() {
-      submitBtn.disabled = !imageUrlInput.value.trim();
+      submitBtn.disabled = false;
     }
 
-    submitBtn.disabled = true;
+    submitBtn.disabled = false;
     imageUrlInput.addEventListener("input", syncSubmitState);
 
     async function handlePickedFile(file) {
@@ -760,11 +760,6 @@ listed in <a href="lectures.html">Curriculum</a>.
     joinUsForm.addEventListener("submit", async function (e) {
       e.preventDefault();
 
-      if (!imageUrlInput.value.trim()) {
-        alert("Please upload a photo first.");
-        return;
-      }
-
       submitBtn.disabled = true;
 
       const fd = new FormData(joinUsForm);
@@ -803,26 +798,10 @@ listed in <a href="lectures.html">Curriculum</a>.
         imageUrlInput.value.trim() || "N/A"
       );
 
-      // Use a native hidden form submission so Google Apps Script receives the
-      // request without a browser CORS restriction.
-      const submitFrame = document.createElement("iframe");
-      submitFrame.name = "joinUsSubmitFrame";
-      submitFrame.style.display = "none";
-      document.body.appendChild(submitFrame);
-
-      const relay = document.createElement("form");
-      relay.method = "POST";
-      relay.action = JOIN_US_ENDPOINT;
-      relay.target = submitFrame.name;
-      relay.style.display = "none";
-
+      const payload = new URLSearchParams();
       for (const [key, value] of fd.entries()) {
         if (typeof value !== "string") continue;
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = value;
-        relay.appendChild(input);
+        payload.append(key, value);
       }
 
       // Keep compatibility with Apps Script versions that use shorter or
@@ -837,24 +816,25 @@ listed in <a href="lectures.html">Curriculum</a>.
         photoUrl: imageUrlInput.value.trim() || "N/A"
       };
       for (const [key, value] of Object.entries(aliases)) {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = value;
-        relay.appendChild(input);
+        payload.append(key, value);
       }
 
-      document.body.appendChild(relay);
-      relay.submit();
-
-      setTimeout(function () {
-        relay.remove();
-        submitFrame.remove();
+      try {
+        await fetch(JOIN_US_ENDPOINT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: payload.toString()
+        });
         alert("Submitted!");
         joinUsForm.reset();
         photoName.textContent = "No file selected";
         submitBtn.disabled = true;
-      }, 900);
+      } catch (err) {
+        console.error(err);
+        submitBtn.disabled = false;
+        alert("Submit failed: " + (err?.message || err));
+      }
     });
 
     const CLIENT_ID =
