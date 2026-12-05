@@ -74,12 +74,34 @@
                 <a href="javascript:void(0)">Partners</a>
 
                 <ul class="sub-menu">
-  <li><a href="portola springs elementary school.html">Portola Springs Elementary School</a></li>
-  <li><a href="Boys &amp; Girls Club of Tustin.html">Boys &amp; Girls Club of Tustin</a></li>
-  <li><a href="ocsa.html">Coding Minds</a></li>
-  <li><a href="cypress village elementary school.html">Cypress Village Elementary School</a></li>
-  <li><a href="irvine chinese library.html">Irvine Chinese Library</a></li>
-</ul>
+                  <li>
+                    <a href="irvine chinese library.html">
+                      Irvine Chinese Library
+                    </a>
+                  </li>
+
+                  <li>
+                    <a href="ocsa.html">OCSA</a>
+                  </li>
+
+                  <li>
+                    <a href="cypress village elementary school.html">
+                      Cypress Village Elementary School
+                    </a>
+                  </li>
+
+                  <li>
+                    <a href="portola springs elementary school.html">
+                      Portola Springs Elementary School
+                    </a>
+                  </li>
+
+                  <li>
+                    <a href="Boys &amp; Girls Club of Tustin.html">
+                      Boys&amp;Girls Club-Tustin
+                    </a>
+                  </li>
+                </ul>
               </li>
 
               <li><a href="#apply">Join Us</a></li>
@@ -330,7 +352,8 @@ listed in <a href="lectures.html">Curriculum</a>.
                       placeholder="Email"
                       required
                     >
-<select name="role" required>
+
+                    <select name="role" required>
                       <option value="">Select role…</option>
                       <option>General Volunteer</option>
                       <option>Class Instructor</option>
@@ -368,7 +391,7 @@ listed in <a href="lectures.html">Curriculum</a>.
                       No file selected
                     </span>
 
-<button
+                    <button
                       type="submit"
                       class="main-button-red"
                       style="border: 0; cursor: pointer;"
@@ -677,9 +700,14 @@ listed in <a href="lectures.html">Curriculum</a>.
     const photoInput = document.getElementById("photo");
     const photoBtn = document.getElementById("photoBtn");
     const photoName = document.getElementById("photoName");
-const imageUrlInput =
+
+    const imageUrlInput =
       document.getElementById("imageUrl");
-const submitBtn =
+
+    const JOIN_US_ENDPOINT =
+      "https://script.google.com/macros/s/AKfycbwo7Fl7wPhBoZZrCauu79oUmga0u2yPmgaXQICjAUEJtvOOi5mypzznxtolTUnXNKPr/exec";
+
+    const submitBtn =
       joinUsForm.querySelector('button[type="submit"]') ||
       joinUsForm.querySelector('input[type="submit"]');
 
@@ -775,51 +803,39 @@ const submitBtn =
         imageUrlInput.value.trim() || "N/A"
       );
 
-      try {
-        const res = await fetch(
-          "https://magics-math.leeyang2077.workers.dev/api/node/api/google-form/volunteer",
-          {
-            method: "POST",
-            body: fd
-          }
-        );
+      // Use a native hidden form submission so Google Apps Script receives the
+      // request without a browser CORS restriction.
+      const submitFrame = document.createElement("iframe");
+      submitFrame.name = "joinUsSubmitFrame";
+      submitFrame.style.display = "none";
+      document.body.appendChild(submitFrame);
 
-        const data = await res.json().catch(function () {
-          return null;
-        });
+      const relay = document.createElement("form");
+      relay.method = "POST";
+      relay.action = JOIN_US_ENDPOINT;
+      relay.target = submitFrame.name;
+      relay.style.display = "none";
 
-        if (res.status === 409) {
-          submitBtn.disabled = false;
+      for (const [key, value] of fd.entries()) {
+        if (typeof value !== "string") continue;
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = value;
+        relay.appendChild(input);
+      }
 
-          return alert(
-            data?.error ||
-            "This email has already submitted. Please do not submit again."
-          );
-        }
+      document.body.appendChild(relay);
+      relay.submit();
 
-        if (!res.ok) {
-          submitBtn.disabled = false;
-
-          return alert(
-            "Submit failed: " +
-            (data?.error || res.statusText)
-          );
-        }
-
+      setTimeout(function () {
+        relay.remove();
+        submitFrame.remove();
         alert("Submitted!");
-
         joinUsForm.reset();
         photoName.textContent = "No file selected";
-submitBtn.disabled = true;
-      } catch (err) {
-        console.error(err);
-        submitBtn.disabled = false;
-
-        alert(
-          "Submit failed: " +
-          (err?.message || err)
-        );
-      }
+        submitBtn.disabled = true;
+      }, 900);
     });
 
     const CLIENT_ID =
@@ -950,7 +966,8 @@ submitBtn.disabled = true;
         syncSubmitState();
       }
     }
-</script>
+
+  </script>
 
   <script
     async
