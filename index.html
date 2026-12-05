@@ -809,10 +809,15 @@ listed in <a href="lectures.html">Curriculum</a>.
       const aliases = {
         name: fullName,
         full_name: fullName,
+        firstName: preferredNameRaw || fullName,
+        first_name: preferredNameRaw || fullName,
+        "first name:": preferredNameRaw || fullName,
         preferred_name: preferredNameRaw || fullName,
+        Lmail: emailRaw,
         emailAddress: emailRaw,
         position: fd.get("role") || "",
         image_url: imageUrlInput.value.trim() || "N/A",
+        "image url:": imageUrlInput.value.trim() || "N/A",
         photoUrl: imageUrlInput.value.trim() || "N/A"
       };
       for (const [key, value] of Object.entries(aliases)) {
